@@ -61,11 +61,35 @@ Cleanup only removes records tied to the `OB-` tagged Accounts it created — yo
 
 ---
 
+## Need a *complex* org? Generate many custom objects
+
+A real customer org has dozens-to-hundreds of custom objects. You don't hand-write
+those — you generate the metadata. [`scripts/generate-schema.js`](scripts/generate-schema.js)
+stamps out N custom objects (each with a Text/Number/Currency/Date/Checkbox/Picklist
+mix plus a lookup that chains the objects into a relationship web) and a permission
+set covering them all:
+
+```bash
+node scripts/generate-schema.js --count 100     # writes 100 Gen_NNN__c objects
+./scripts/setup-org.sh my-dev-org               # deploys curated + generated, seeds data
+node scripts/generate-schema.js --count 100 --clean   # remove a previous batch first
+```
+
+Generated objects use the `Gen_` prefix (gitignored, so the repo stays clean — they're
+reproducible on demand). Flags: `--count`, `--prefix`, `--clean`. Deploying 100+ objects
+takes a few minutes and counts against your org's custom-object limit — start smaller to
+sanity-check, then scale up.
+
+> Heads-up: synthetic objects give you *breadth* (great for testing list views, deploy
+> times, packaging, governor limits) but they're generic — not a specific customer's
+> semantics. To mirror a real customer, install representative managed packages or
+> `sf project retrieve` metadata from an org you have access to.
+
 ## Customize
 
-- **Volume / shape** — edit the constants at the top of [`scripts/apex/generate-data.apex`](scripts/apex/generate-data.apex) (`ACCOUNTS`, `CONTACTS_PER_ACCT`, `TASKS_PER_PROJECT`, …).
-- **Data model** — add fields under [`force-app/main/default/objects/`](force-app/main/default/objects/) (then add them to the permission set), or add whole objects. Swap the domain (Projects/Subscriptions) for whatever matches the customer you're modeling.
-- **Bigger loads** — anonymous Apex handles thousands of rows fine; for tens of thousands, switch the generator to a Batch Apex class or the Bulk API.
+- **Volume / shape of data** — edit the constants at the top of [`scripts/apex/generate-data.apex`](scripts/apex/generate-data.apex) (`ACCOUNTS`, `CONTACTS_PER_ACCT`, `TASKS_PER_PROJECT`, …).
+- **The curated data model** — add fields under [`force-app/main/default/objects/`](force-app/main/default/objects/) (then add them to the permission set), or swap the domain (Projects/Subscriptions) for the industry you're modeling.
+- **Bigger data loads** — anonymous Apex handles thousands of rows fine; for tens of thousands, switch to a Batch Apex class or the Bulk API.
 
 ## Layout
 

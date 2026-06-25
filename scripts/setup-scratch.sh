@@ -23,6 +23,12 @@ sf project deploy start --target-org "$ALIAS"
 echo "▶ Assigning permission set…"
 sf org assign permset --name Org_Booster_Access --target-org "$ALIAS"
 
+# If the schema generator was run, grant access to those objects too.
+if [ -f force-app/main/default/permissionsets/Generated_Objects_Access.permissionset-meta.xml ]; then
+  echo "▶ Assigning generated-objects permission set…"
+  sf org assign permset --name Generated_Objects_Access --target-org "$ALIAS"
+fi
+
 echo "▶ Generating demo data…"
 sf apex run --file scripts/apex/generate-data.apex --target-org "$ALIAS"
 

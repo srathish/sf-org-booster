@@ -4,6 +4,11 @@
 .localdevserver/
 deploy-options.json
 
+# Generated schema (run scripts/generate-schema.js to recreate on demand)
+force-app/main/default/objects/Gen_*/
+force-app/main/default/tabs/Gen_*.tab-meta.xml
+force-app/main/default/permissionsets/Generated_Objects_Access.permissionset-meta.xml
+
 # Logs / OS
 *.log
 .DS_Store
