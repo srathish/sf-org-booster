@@ -1,0 +1,12 @@
+# Salesforce DX
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+
+# Logs / OS
+*.log
+.DS_Store
+
+# Node (if you add tooling later)
+node_modules/
